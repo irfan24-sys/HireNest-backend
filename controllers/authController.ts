@@ -2,9 +2,17 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import User from "../models/User.js";
 
-// Generate JWT token
+import User from "../models/User.js";
+import Employer from "../models/Employer.js";
+
+const getUserRole = (user: object): string | undefined =>
+  (user as { role?: string }).role;
+
+// ========================================
+// GENERATE JWT TOKEN
+// ========================================
+
 const generateToken = (userId: string): string => {
   const secret = process.env.JWT_SECRET;
 
@@ -12,12 +20,18 @@ const generateToken = (userId: string): string => {
     throw new Error("JWT_SECRET is not configured");
   }
 
-  return jwt.sign({ userId }, secret, {
-    expiresIn: "1d",
-  });
+  // Use the same payload key as employer login
+  return jwt.sign(
+    { id: userId },
+    secret,
+    { expiresIn: "1d" }
+  );
 };
 
+// ========================================
 // USER REGISTRATION
+// ========================================
+
 export const registerUser = async (
   req: Request,
   res: Response
@@ -71,7 +85,7 @@ export const registerUser = async (
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    await User.create({
+    const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
       phone: phone.trim(),
@@ -81,8 +95,14 @@ export const registerUser = async (
     res.status(201).json({
       success: true,
       message: "Registration successful",
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: getUserRole(user),
+      },
     });
-
   } catch (error: unknown) {
     console.error("Registration error:", error);
 
@@ -93,7 +113,10 @@ export const registerUser = async (
   }
 };
 
+// ========================================
 // USER LOGIN
+// ========================================
+
 export const loginUser = async (
   req: Request,
   res: Response
@@ -101,7 +124,6 @@ export const loginUser = async (
   try {
     const { email, password } = req.body;
 
-    // Check required fields
     if (!email || !password) {
       res.status(400).json({
         success: false,
@@ -112,7 +134,6 @@ export const loginUser = async (
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Find user and include password
     const user = await User.findOne({
       email: normalizedEmail,
     }).select("+password");
@@ -125,7 +146,6 @@ export const loginUser = async (
       return;
     }
 
-    // Compare password
     const isPasswordMatch = await bcrypt.compare(
       password,
       user.password
@@ -139,7 +159,6 @@ export const loginUser = async (
       return;
     }
 
-    // Generate JWT
     const token = generateToken(user._id.toString());
 
     res.status(200).json({
@@ -151,11 +170,64 @@ export const loginUser = async (
         name: user.name,
         email: user.email,
         phone: user.phone,
+        role: getUserRole(user),
       },
     });
-
   } catch (error: unknown) {
     console.error("Login error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+// ========================================
+// GET LOGGED-IN USER PROFILE
+// ========================================
+
+export const getMe = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    // User is attached by authMiddleware
+    const user = req.user;
+
+    if (!user) {
+      res.status(401).json({
+        success: false,
+        message: "User not authenticated",
+      });
+      return;
+    }
+
+    let employer = null;
+
+    // Get separate employer document
+    if (getUserRole(user) === "employer") {
+      employer = await Employer.findOne({
+        userId: user._id,
+      }).select("-__v");
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "User details fetched successfully",
+      data: {
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+          phone: user.phone,
+          role: getUserRole(user),
+        },
+        employer,
+      },
+    });
+  } catch (error: unknown) {
+    console.error("Get current user error:", error);
 
     res.status(500).json({
       success: false,

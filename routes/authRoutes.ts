@@ -4,14 +4,20 @@ import { Router } from "express";
 import {
   registerUser,
   loginUser,
+  getMe,
 } from "../controllers/authController.js";
+
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = Router();
 
-// Registration
+// User registration
 router.post("/register", registerUser);
 
-// Login
+// User login
 router.post("/login", loginUser);
+
+// Get logged-in user
+router.get("/me", authMiddleware, getMe);
 
 export default router;
