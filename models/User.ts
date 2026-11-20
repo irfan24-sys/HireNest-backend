@@ -1,17 +1,18 @@
 
 import mongoose, { Schema, Document, Model } from "mongoose";
 
-// Define User interface
+// Job Seeker interface
 export interface IUser extends Document {
   name: string;
   email: string;
   phone: string;
   password: string;
+  role: "seeker";
   createdAt: Date;
   updatedAt: Date;
 }
 
-// Define User schema
+// Job Seeker schema
 const userSchema = new Schema<IUser>(
   {
     name: {
@@ -40,14 +41,21 @@ const userSchema = new Schema<IUser>(
       minlength: [8, "Password must be at least 8 characters"],
       select: false,
     },
+
+    role: {
+      type: String,
+      enum: ["seeker"],
+      default: "seeker",
+      required: true,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-// Create User model
 const User: Model<IUser> =
-  mongoose.models.User || mongoose.model<IUser>("User", userSchema);
+  mongoose.models.User ||
+  mongoose.model<IUser>("User", userSchema);
 
 export default User;

@@ -1,108 +1,94 @@
 
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import User from "../models/User";
+import Employer from "../models/Employer.js";
 
 declare global {
   namespace Express {
     interface Request {
-      user?: InstanceType<typeof User>;
+      employer?: Awaited<ReturnType<typeof Employer.findById>>;
     }
   }
 }
 
-interface JwtPayload {
+interface EmployerJwtPayload {
   id: string;
+  role: string;
 }
 
-const authMiddleware = async (
+const employerAuthMiddleware = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    // 1. Get Authorization header
     const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!authHeader?.startsWith("Bearer ")) {
       res.status(401).json({
         success: false,
-        message: "Access denied. No token provided.",
+        message: "Please login as an employer.",
       });
       return;
     }
 
-    // 2. Extract token
     const token = authHeader.split(" ")[1];
 
     if (!token) {
       res.status(401).json({
         success: false,
-        message: "Invalid authorization header.",
+        message: "Authentication token is missing.",
       });
       return;
     }
 
-    // 3. Check JWT secret
     const secret = process.env.JWT_SECRET;
 
     if (!secret) {
-      throw new Error("JWT_SECRET is not configured");
+      throw new Error("JWT_SECRET is not configured.");
     }
 
-    // 4. Verify token
-    const decoded = jwt.verify(token, secret) as JwtPayload;
+    const decoded = jwt.verify(token, secret) as EmployerJwtPayload;
 
-    // 5. Find user
-    const user = await User.findById(decoded.id).select("-password");
-
-    if (!user) {
-      res.status(401).json({
+    if (decoded.role !== "employer") {
+      res.status(403).json({
         success: false,
-        message: "User not found. Please login again.",
+        message: "Only employers can access this resource.",
       });
       return;
     }
 
-    // 6. Check account status
-    const accountStatus = user.get("accountStatus");
+    // Find employer directly in the employers collection
+    const employer = await Employer.findById(decoded.id);
 
-    if (accountStatus !== "active") {
+    if (!employer) {
+      res.status(401).json({
+        success: false,
+        message: "Employer account not found.",
+      });
+      return;
+    }
+
+    if (employer.status !== "active") {
       res.status(403).json({
         success: false,
         message: "Your account is not active.",
+        status: employer.status,
       });
       return;
     }
 
-    // 7. Attach user to request
-    req.user = user;
+    req.employer = employer;
 
     next();
   } catch (error) {
-    if (error instanceof jwt.TokenExpiredError) {
-      res.status(401).json({
-        success: false,
-        message: "Token expired. Please login again.",
-      });
-      return;
-    }
+    console.error("Employer authentication error:", error);
 
-    if (error instanceof jwt.JsonWebTokenError) {
-      res.status(401).json({
-        success: false,
-        message: "Invalid token.",
-      });
-      return;
-    }
-
-    console.error("Authentication error:", error);
-
-    res.status(500).json({
+    res.status(401).json({
       success: false,
-      message: "Internal server error.",
+      message: "Invalid or expired authentication token.",
     });
   }
 };
 
-export default authMiddleware;
+export default employerAuthMiddleware;

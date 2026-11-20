@@ -1,5 +1,5 @@
 
-import mongoose, { Schema, Document, Types } from "mongoose";
+import mongoose, { Schema, Document } from "mongoose";
 
 export type EmployerStatus =
   | "pending"
@@ -8,22 +8,28 @@ export type EmployerStatus =
   | "rejected";
 
 export interface IEmployer extends Document {
-  userId: Types.ObjectId;
   role: "employer";
 
+  // Authentication details
+  email: string;
+  password: string;
+
+  // Employer personal details
   firstName: string;
-  lastName: string;
+  lastName?: string;
   jobTitle: string;
   phone: string;
 
+  // Company details
   companyName: string;
   companyEmail: string;
   companyWebsite?: string;
   companyLogo?: string;
   industry: string;
-  companySize: string;
+  companySize?: string;
   companyDescription?: string;
 
+  // Company location
   country: string;
   state: string;
   city: string;
@@ -37,19 +43,29 @@ export interface IEmployer extends Document {
 
 const employerSchema = new Schema<IEmployer>(
   {
-    // Link employer profile with User account
-    userId: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-      unique: true,
-    },
-role: {
+    role: {
       type: String,
       enum: ["employer"],
       default: "employer",
       required: true,
     },
+
+    // Authentication details
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+
+    password: {
+      type: String,
+      required: true,
+      minlength: 8,
+      select: false,
+    },
+
     // Employer personal details
     firstName: {
       type: String,
@@ -59,7 +75,6 @@ role: {
 
     lastName: {
       type: String,
-      required: true,
       trim: true,
     },
 
@@ -114,7 +129,6 @@ role: {
         "501-1000",
         "1000+",
       ],
-      required: true,
     },
 
     companyDescription: {
@@ -126,23 +140,27 @@ role: {
     country: {
       type: String,
       required: true,
+      trim: true,
     },
 
     state: {
       type: String,
       required: true,
+      trim: true,
     },
 
     city: {
       type: String,
       required: true,
+      trim: true,
     },
 
     address: {
       type: String,
+      trim: true,
     },
 
-    // Admin verification / account status
+    // Admin verification
     status: {
       type: String,
       enum: ["pending", "active", "suspended", "rejected"],
