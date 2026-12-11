@@ -10,11 +10,11 @@ export type EmployerStatus =
 export interface IEmployer extends Document {
   role: "employer";
 
-  // Authentication details
+  // Authentication
   email: string;
   password: string;
 
-  // Employer personal details
+  // Personal details
   firstName: string;
   lastName?: string;
   jobTitle: string;
@@ -26,16 +26,19 @@ export interface IEmployer extends Document {
   companyWebsite?: string;
   companyLogo?: string;
   industry: string;
-  companySize?: string;
+  companySize: string;
   companyDescription?: string;
 
   // Company location
-  country: string;
-  state: string;
-  city: string;
+  country?: string;
+  state?: string;
+  city?: string;
   address?: string;
 
+  // Admin verification
   status: EmployerStatus;
+  rejectionReason?: string;
+  rejectedAt?: Date | null;
 
   createdAt: Date;
   updatedAt: Date;
@@ -43,6 +46,10 @@ export interface IEmployer extends Document {
 
 const employerSchema = new Schema<IEmployer>(
   {
+    // ====================================
+    // ROLE
+    // ====================================
+
     role: {
       type: String,
       enum: ["employer"],
@@ -50,7 +57,10 @@ const employerSchema = new Schema<IEmployer>(
       required: true,
     },
 
-    // Authentication details
+    // ====================================
+    // AUTHENTICATION
+    // ====================================
+
     email: {
       type: String,
       required: true,
@@ -66,7 +76,10 @@ const employerSchema = new Schema<IEmployer>(
       select: false,
     },
 
-    // Employer personal details
+    // ====================================
+    // PERSONAL DETAILS
+    // ====================================
+
     firstName: {
       type: String,
       required: true,
@@ -76,6 +89,7 @@ const employerSchema = new Schema<IEmployer>(
     lastName: {
       type: String,
       trim: true,
+      default: "",
     },
 
     jobTitle: {
@@ -90,7 +104,10 @@ const employerSchema = new Schema<IEmployer>(
       trim: true,
     },
 
-    // Company details
+    // ====================================
+    // COMPANY DETAILS
+    // ====================================
+
     companyName: {
       type: String,
       required: true,
@@ -99,24 +116,28 @@ const employerSchema = new Schema<IEmployer>(
 
     companyEmail: {
       type: String,
-      required: true,
       lowercase: true,
       trim: true,
+      required: true,
     },
 
     companyWebsite: {
       type: String,
       trim: true,
+      default: "",
     },
 
     companyLogo: {
       type: String,
+      trim: true,
+      default: "",
+      required: false,
     },
 
     industry: {
       type: String,
-      required: true,
       trim: true,
+      required: true,
     },
 
     companySize: {
@@ -129,48 +150,81 @@ const employerSchema = new Schema<IEmployer>(
         "501-1000",
         "1000+",
       ],
+      required: false,
     },
 
     companyDescription: {
       type: String,
       maxlength: 2000,
+      trim: true,
+      default: "",
+      required: false,
     },
 
-    // Company location
+    // ====================================
+    // COMPANY LOCATION
+    // ====================================
+
     country: {
       type: String,
-      required: true,
       trim: true,
+      default: "",
+      required: false,
     },
 
     state: {
       type: String,
-      required: true,
       trim: true,
+      default: "",
+      required: false,
     },
 
     city: {
       type: String,
-      required: true,
       trim: true,
+      default: "",
+      required: false,
     },
 
     address: {
       type: String,
       trim: true,
+      default: "",
+      required: false,
     },
 
-    // Admin verification
+    // ====================================
+    // ADMIN VERIFICATION
+    // ====================================
+
     status: {
       type: String,
       enum: ["pending", "active", "suspended", "rejected"],
       default: "pending",
+    },
+
+    // Reason provided by admin when rejecting
+    rejectionReason: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+      default: "",
+    },
+
+    // Date when the employer was rejected
+    rejectedAt: {
+      type: Date,
+      default: null,
     },
   },
   {
     timestamps: true,
   }
 );
+
+// ========================================
+// EMPLOYER MODEL
+// ========================================
 
 const Employer =
   mongoose.models.Employer ||

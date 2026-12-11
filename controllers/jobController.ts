@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 
 import Job from "../models/Job.js";
 import Employer from "../models/Employer.js";
+import User from "../models/User.js";
 
 // ========================================
 // TYPES
@@ -45,9 +46,6 @@ interface JobInput {
 // ========================================
 // HELPER: GET AUTHENTICATED EMPLOYER
 // ========================================
-
-// Employer middleware must attach the Employer document
-// to req.employer using the Employer ID from the JWT.
 
 const getEmployerIdFromRequest = (req: Request) =>
   (
@@ -209,7 +207,234 @@ const validateJobData = (
 };
 
 // ========================================
-// 1. CREATE JOB
+// 1. SAVE / UNSAVE JOB
+// POST /api/jobs/:jobId/save
+// ========================================
+
+export const toggleSaveJob = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const seeker = req.seeker;
+
+    if (!seeker?._id) {
+      res.status(401).json({
+        success: false,
+        message: "Please login as a job seeker.",
+      });
+      return;
+    }
+
+    const jobId = getValidId(req.params.jobId);
+
+    if (!jobId) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid job ID.",
+      });
+      return;
+    }
+
+    // Check whether the job exists and is published.
+    const job = await Job.findOne({
+      _id: jobId,
+      status: "published",
+    });
+
+    if (!job) {
+      res.status(404).json({
+        success: false,
+        message: "Published job not found.",
+      });
+      return;
+    }
+
+    // Confirm that the User schema contains savedJobs.
+    if (!User.schema.path("savedJobs")) {
+      console.error("savedJobs is missing from the runtime User schema.");
+
+      res.status(500).json({
+        success: false,
+        message: "Saved jobs field is missing from the User model. Restart the backend and check the User schema.",
+      });
+      return;
+    }
+
+    const user = await User.findById(seeker._id).select("savedJobs");
+
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: "Job seeker account not found.",
+      });
+      return;
+    }
+
+    const alreadySaved = (user.savedJobs || []).some(
+      (savedJobId) => savedJobId.toString() === jobId
+    );
+
+    // Save or remove the job.
+    const updateResult = alreadySaved
+      ? await User.updateOne(
+          { _id: user._id },
+          {
+            $pull: {
+              savedJobs: job._id,
+            },
+          },
+          { runValidators: true }
+        )
+      : await User.updateOne(
+          { _id: user._id },
+          {
+            $addToSet: {
+              savedJobs: job._id,
+            },
+          },
+          { runValidators: true }
+        );
+
+    console.log("========== SAVE JOB DEBUG ==========");
+    console.log("Authenticated seeker:", seeker._id.toString());
+    console.log("Database user:", user._id.toString());
+    console.log("Job ID:", job._id.toString());
+    console.log("Already saved:", alreadySaved);
+    console.log("Update result:", updateResult);
+
+    if (updateResult.matchedCount === 0) {
+      res.status(404).json({
+        success: false,
+        message: "User document was not found during update.",
+      });
+      return;
+    }
+
+    // Read again directly from MongoDB.
+    const updatedUser = await User.findById(user._id)
+      .select("savedJobs")
+      .lean();
+
+    if (!updatedUser) {
+      res.status(404).json({
+        success: false,
+        message: "Unable to verify updated user.",
+      });
+      return;
+    }
+
+    const savedJobs = updatedUser.savedJobs || [];
+
+    console.log("Saved jobs after update:", savedJobs);
+    console.log("Total saved jobs:", savedJobs.length);
+    console.log("====================================");
+
+    const isNowSaved = savedJobs.some(
+      (id) => id.toString() === jobId
+    );
+
+    // Ensure the requested operation actually happened.
+    if (isNowSaved === alreadySaved) {
+      res.status(500).json({
+        success: false,
+        message: "MongoDB did not apply the saved job update.",
+        saved: alreadySaved,
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      saved: isNowSaved,
+      message: isNowSaved
+        ? "Job saved successfully."
+        : "Job removed from saved jobs.",
+      jobId: job._id,
+      totalSavedJobs: savedJobs.length,
+    });
+  } catch (error) {
+    console.error("Toggle saved job error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to update saved job.",
+      error:
+        error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+};
+
+// ========================================
+// 2. GET SAVED JOBS
+// GET /api/jobs/saved
+// ========================================
+
+export const getSavedJobs = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const seeker = req.seeker;
+
+    if (!seeker?._id) {
+      res.status(401).json({
+        success: false,
+        message: "Please login as a job seeker.",
+      });
+      return;
+    }
+
+    const user = await User.findById(seeker._id)
+      .select("savedJobs")
+      .populate({
+        path: "savedJobs",
+        match: {
+          status: "published",
+        },
+        populate: {
+          path: "employerId",
+          select: "companyName companyLogo industry",
+        },
+      });
+
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: "Job seeker account not found.",
+      });
+      return;
+    }
+
+    const jobs = (user.savedJobs || []).filter(
+      (job) => job !== null
+    );
+
+    console.log("========== GET SAVED JOBS ==========");
+    console.log("Seeker ID:", seeker._id.toString());
+    console.log("Saved jobs count:", jobs.length);
+    console.log("====================================");
+
+    res.status(200).json({
+      success: true,
+      message: "Saved jobs fetched successfully.",
+      totalJobs: jobs.length,
+      data: jobs,
+    });
+  } catch (error) {
+    console.error("Get saved jobs error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch saved jobs.",
+      error:
+        error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+};
+
+// ========================================
+// 3. CREATE JOB
 // POST /api/jobs/create
 // ========================================
 
@@ -233,9 +458,6 @@ export const createJob = async (
       });
       return;
     }
-
-    // Save Employer document ID as employerId.
-    // No User collection lookup is required.
 
     const job = await Job.create({
       employerId: employer._id,
@@ -308,7 +530,7 @@ export const createJob = async (
 };
 
 // ========================================
-// 2. GET ALL PUBLISHED JOBS
+// 4. GET ALL PUBLISHED JOBS
 // GET /api/jobs
 // ========================================
 
@@ -392,7 +614,7 @@ export const getAllJobs = async (
 };
 
 // ========================================
-// 3. GET EMPLOYER JOBS
+// 5. GET EMPLOYER JOBS
 // GET /api/jobs/employer
 // ========================================
 
@@ -426,7 +648,7 @@ export const getEmployerJobs = async (
 };
 
 // ========================================
-// 4. GET JOB BY ID
+// 6. GET JOB BY ID
 // GET /api/jobs/:id
 // ========================================
 
@@ -444,9 +666,6 @@ export const getJobById = async (
       });
       return;
     }
-
-    // Fetch without populate first, so ownership can
-    // be checked against the actual Employer ID.
 
     const job = await Job.findById(id);
 
@@ -494,7 +713,7 @@ export const getJobById = async (
 };
 
 // ========================================
-// 5. UPDATE JOB
+// 7. UPDATE JOB
 // PUT /api/jobs/:id
 // ========================================
 
@@ -616,7 +835,7 @@ export const updateJob = async (
 };
 
 // ========================================
-// 6. DELETE JOB
+// 8. DELETE JOB
 // DELETE /api/jobs/:id
 // ========================================
 
@@ -668,7 +887,7 @@ export const deleteJob = async (
 };
 
 // ========================================
-// 7. UPDATE JOB STATUS
+// 9. UPDATE JOB STATUS
 // PATCH /api/jobs/:id/status
 // ========================================
 

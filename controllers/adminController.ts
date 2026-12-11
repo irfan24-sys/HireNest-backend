@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 import Admin from "../models/Admin.js";
+import User from "../models/User.js";
 
 // ========================================
 // GENERATE ADMIN TOKEN
@@ -25,6 +26,37 @@ const generateAdminToken = (adminId: string): string => {
     secret,
     { expiresIn: "1d" }
   );
+};
+// ========================================
+// GET ALL JOBSEEKERS
+// ========================================
+
+export const getAllJobseekers = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const jobseekers = await User.find({ role: "seeker" })
+      .select("-password")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    res.status(200).json({
+      success: true,
+      message: "Jobseekers fetched successfully.",
+      data: {
+        total: jobseekers.length,
+        jobseekers,
+      },
+    });
+  } catch (error) {
+    console.error("GET ALL JOBSEEKERS ERROR:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch jobseekers.",
+    });
+  }
 };
 
 // ========================================

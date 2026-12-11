@@ -2,6 +2,7 @@
 import { Router } from "express";
 
 import authMiddleware from "../middleware/authMiddleware.js";
+import seekerAuthMiddleware from "../middleware/seekerAuthMiddleware.js";
 
 import {
   createJob,
@@ -11,6 +12,8 @@ import {
   updateJob,
   deleteJob,
   updateJobStatus,
+  toggleSaveJob,
+  getSavedJobs,
 } from "../controllers/jobController.js";
 
 const router = Router();
@@ -22,9 +25,16 @@ const router = Router();
 // Get all published jobs
 router.get("/", getAllJobs);
 
-// Get individual published job details.
-// The controller also allows an owner to view their own draft/closed job.
-router.get("/:id", getJobById);
+// ========================================
+// PROTECTED SEEKER ROUTES
+// ========================================
+
+// Get saved jobs
+// Keep this BEFORE /:id
+router.get("/saved", seekerAuthMiddleware, getSavedJobs);
+
+// Save or remove a job
+router.post("/:jobId/save", seekerAuthMiddleware, toggleSaveJob);
 
 // ========================================
 // PROTECTED EMPLOYER ROUTES
@@ -42,7 +52,14 @@ router.put("/:id", authMiddleware, updateJob);
 // Delete an existing job
 router.delete("/:id", authMiddleware, deleteJob);
 
-// Update job status (draft, published, closed)
+// Update job status
 router.patch("/:id/status", authMiddleware, updateJobStatus);
+
+// ========================================
+// JOB DETAILS
+// ========================================
+
+// Get individual published job details
+router.get("/:id", getJobById);
 
 export default router;
