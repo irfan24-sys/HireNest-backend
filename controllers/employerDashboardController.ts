@@ -42,9 +42,7 @@ interface InterviewInput {
   notes?: string;
 }
 
-// ========================================
 // EMAIL HELPERS
-// ========================================
 
 const escapeHtml = (value: string): string => {
   const entities: Record<string, string> = {
@@ -135,9 +133,7 @@ HireNest Team`,
   }
 };
 
-// ========================================
 // FORMAT INTERVIEW DATE
-// ========================================
 
 const formatInterviewDate = (date: Date): string => {
   return new Date(date).toLocaleString("en-IN", {
@@ -146,11 +142,7 @@ const formatInterviewDate = (date: Date): string => {
     timeStyle: "short",
   });
 };
-
-// ========================================
 // VALIDATE INTERVIEW INPUT
-// ========================================
-
 const validateInterviewInput = (
   input: InterviewInput,
   existing?: {
@@ -250,10 +242,7 @@ const validateInterviewInput = (
   };
 };
 
-// ========================================
 // CREATE IN-APP INTERVIEW NOTIFICATION
-// ========================================
-
 const createInterviewNotification = async (
   application: any,
   type: NotificationType,
@@ -492,10 +481,8 @@ export const getEmployerDashboard = async (
     });
   }
 };
-
-// ========================================
 // UPDATE APPLICATION STATUS
-// ========================================
+
 
 export const updateEmployerApplicationStatus = async (
   req: EmployerRequest,
@@ -624,11 +611,7 @@ export const updateEmployerApplicationStatus = async (
     });
   }
 };
-
-// ========================================
 // SCHEDULE INTERVIEW
-// POST /applications/:applicationId/interview
-// ========================================
 
 export const scheduleEmployerInterview = async (
   req: EmployerRequest,
@@ -785,11 +768,8 @@ export const scheduleEmployerInterview = async (
     });
   }
 };
-
-// ========================================
 // UPDATE / RESCHEDULE INTERVIEW
-// PUT /applications/:applicationId/interview
-// ========================================
+
 
 export const updateEmployerInterview = async (
   req: EmployerRequest,
@@ -974,11 +954,7 @@ export const updateEmployerInterview = async (
     });
   }
 };
-
-// ========================================
 // CANCEL OR COMPLETE INTERVIEW
-// PATCH /applications/:applicationId/interview/status
-// ========================================
 
 export const updateEmployerInterviewStatus = async (
   req: EmployerRequest,

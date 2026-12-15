@@ -5,10 +5,8 @@ import mongoose from "mongoose";
 import Job from "../models/Job.js";
 import JobApplication from "../models/JobApplication.js";
 
-// ========================================
 // APPLY FOR A JOB
-// POST /api/applications
-// ========================================
+
 
 export const applyForJob = async (
   req: Request,

@@ -9,9 +9,7 @@ import Employer from "../models/Employer.js";
 import User from "../models/User.js";
 import CompanyReview from "../models/CompanyReview.js";
 
-// ========================================
 // GENERATE EMPLOYER JWT
-// ========================================
 
 const generateEmployerToken = (employerId: string): string => {
   const secret = process.env.JWT_SECRET;
@@ -31,9 +29,7 @@ const generateEmployerToken = (employerId: string): string => {
   );
 };
 
-// ========================================
 // EMPLOYER RESPONSE
-// ========================================
 
 const employerResponse = (employer: any) => ({
   id: employer._id.toString(),
@@ -70,10 +66,7 @@ const employerResponse = (employer: any) => ({
   updatedAt: employer.updatedAt,
 });
 
-// ========================================
 // EMPLOYER REGISTRATION
-// POST /api/employers/register
-// ========================================
 
 export const employerRegister = async (
   req: Request,
@@ -305,11 +298,7 @@ try {
     });
   }
 };
-
-// ========================================
 // EMPLOYER LOGIN
-// POST /api/employers/login
-// ========================================
 
 export const employerLogin = async (
   req: Request,
@@ -407,11 +396,7 @@ export const employerLogin = async (
     });
   }
 };
-
-// ========================================
 // EMPLOYER: UPDATE COMPANY PROFILE
-// PUT /api/employers/profile
-// ========================================
 
 export const updateEmployerProfile = async (
   req: Request,
@@ -456,7 +441,6 @@ export const updateEmployerProfile = async (
       companyName,
       companyEmail,
       industry,
-      companySize,
     };
 
     const missingFields = Object.entries(requiredFields)
@@ -490,27 +474,28 @@ export const updateEmployerProfile = async (
       });
       return;
     }
+const validCompanySizes = [
+  "1-10",
+  "11-50",
+  "51-200",
+  "201-500",
+  "501-1000",
+  "1000+",
+];
 
-    const validCompanySizes = [
-      "1-10",
-      "11-50",
-      "51-200",
-      "201-500",
-      "501-1000",
-      "1000+",
-    ];
+const normalizedCompanySize =
+  typeof companySize === "string" ? companySize.trim() : "";
+
 if (
-  companySize &&
-  !validCompanySizes.includes(String(companySize).trim())
+  normalizedCompanySize &&
+  !validCompanySizes.includes(normalizedCompanySize)
 ) {
-    
-      res.status(400).json({
-        success: false,
-        message: "Please select a valid company size.",
-      });
-      return;
-    }
-
+  res.status(400).json({
+    success: false,
+    message: "Please select a valid company size.",
+  });
+  return;
+}
     if (
       companyDescription &&
       String(companyDescription).length > 2000
@@ -534,8 +519,8 @@ if (
         ? String(companyWebsite).trim()
         : "",
       industry: String(industry).trim(),
-  ...(companySize
-  ? { companySize: String(companySize).trim() }
+ ...(normalizedCompanySize
+  ? { companySize: normalizedCompanySize }
   : {}),
       companyDescription: companyDescription
         ? String(companyDescription).trim()
@@ -592,11 +577,7 @@ if (
     });
   }
 };
-
-// ========================================
 // PUBLIC: GET CANDIDATES
-// GET /api/employers/candidates
-// ========================================
 
 export const getCandidates = async (
   req: Request,
@@ -634,10 +615,7 @@ export const getCandidates = async (
   }
 };
 
-// ========================================
 // PRIVATE: GET SINGLE CANDIDATE DETAILS
-// GET /api/employers/candidates/:id
-// ========================================
 
 export const getCandidateDetails = async (
   req: Request,
@@ -801,11 +779,7 @@ export const getPublicCompanies = async (
   }
 };
 
-
-// ========================================
 // ADMIN: GET ALL EMPLOYERS
-// GET /api/employers/admin/all
-// ========================================
 
 export const getAllEmployers = async (
   req: Request,
@@ -835,18 +809,7 @@ export const getAllEmployers = async (
   }
 };
 
-// ========================================
 // PUBLIC: GET SINGLE COMPANY
-// GET /api/employers/companies/:id
-// ========================================
-
-
-// ========================================
-// PUBLIC: GET SINGLE COMPANY WITH RATINGS
-// GET /api/employers/companies/:id
-// ========================================
-
-
 export const getPublicCompanyById = async (
   req: Request,
   res: Response
@@ -919,12 +882,7 @@ export const getPublicCompanyById = async (
     });
   }
 };
-
-
-// ========================================
 // ADMIN: UPDATE EMPLOYER STATUS
-// PATCH /api/employers/:id/status
-// ========================================
 
 export const updateEmployerStatus = async (
   req: Request,
@@ -1037,10 +995,7 @@ export const updateEmployerStatus = async (
       });
       return;
     }
-
-    // ========================================
     // SEND AUTOMATIC STATUS UPDATE EMAIL
-    // ========================================
 
     if (statusChanged) {
       try {
@@ -1071,10 +1026,7 @@ export const updateEmployerStatus = async (
         );
       }
     }
-
-    // ========================================
     // SUCCESS RESPONSE
-    // ========================================
 
     const messages: Record<string, string> = {
       active: "Employer approved and activated successfully.",
@@ -1098,12 +1050,7 @@ export const updateEmployerStatus = async (
     });
   }
 };
-
-
-// ========================================
 // EMPLOYER: GET COMPANY PROFILE
-// GET /api/employers/profile
-// ========================================
 
 export const getEmployerProfile = async (
   req: Request,
@@ -1153,10 +1100,7 @@ export const getEmployerProfile = async (
   }
 };
 
-// ========================================
 // EMPLOYER: GET ACCOUNT STATUS
-// GET /api/employers/account-status
-// ========================================
 
 export const getEmployerAccountStatus = async (
   req: Request,

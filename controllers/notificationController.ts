@@ -9,9 +9,7 @@ type SeekerRequest = Request & {
   } | null;
 };
 
-// ========================================
 // GET LOGGED-IN SEEKER NOTIFICATIONS
-// ========================================
 
 export const getMyNotifications = async (
   req: SeekerRequest,
@@ -65,9 +63,7 @@ export const getMyNotifications = async (
   }
 };
 
-// ========================================
 // MARK ONE NOTIFICATION AS READ
-// ========================================
 
 export const markNotificationAsRead = async (
   req: SeekerRequest,
@@ -134,9 +130,7 @@ export const markNotificationAsRead = async (
   }
 };
 
-// ========================================
 // MARK ALL NOTIFICATIONS AS READ
-// ========================================
 
 export const markAllNotificationsAsRead = async (
   req: SeekerRequest,

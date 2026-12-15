@@ -6,9 +6,7 @@ import Job from "../models/Job.js";
 import Employer from "../models/Employer.js";
 import User from "../models/User.js";
 
-// ========================================
 // TYPES
-// ========================================
 
 type JobStatus = "draft" | "published" | "closed";
 
@@ -94,9 +92,7 @@ const getEmployer = async (
   return employer;
 };
 
-// ========================================
 // HELPER: VALIDATE MONGODB ID
-// ========================================
 
 const getValidId = (
   value: string | string[] | undefined
@@ -111,9 +107,7 @@ const getValidId = (
   return value;
 };
 
-// ========================================
 // HELPER: VALIDATE JOB DATA
-// ========================================
 
 const validateJobData = (
   data: JobInput
@@ -205,11 +199,7 @@ const validateJobData = (
 
   return null;
 };
-
-// ========================================
 // 1. SAVE / UNSAVE JOB
-// POST /api/jobs/:jobId/save
-// ========================================
 
 export const toggleSaveJob = async (
   req: Request,
@@ -364,11 +354,7 @@ export const toggleSaveJob = async (
     });
   }
 };
-
-// ========================================
 // 2. GET SAVED JOBS
-// GET /api/jobs/saved
-// ========================================
 
 export const getSavedJobs = async (
   req: Request,
@@ -433,10 +419,7 @@ export const getSavedJobs = async (
   }
 };
 
-// ========================================
 // 3. CREATE JOB
-// POST /api/jobs/create
-// ========================================
 
 export const createJob = async (
   req: Request,
@@ -529,10 +512,7 @@ export const createJob = async (
   }
 };
 
-// ========================================
 // 4. GET ALL PUBLISHED JOBS
-// GET /api/jobs
-// ========================================
 
 export const getAllJobs = async (
   req: Request,
@@ -613,10 +593,7 @@ export const getAllJobs = async (
   }
 };
 
-// ========================================
 // 5. GET EMPLOYER JOBS
-// GET /api/jobs/employer
-// ========================================
 
 export const getEmployerJobs = async (
   req: Request,
@@ -647,10 +624,8 @@ export const getEmployerJobs = async (
   }
 };
 
-// ========================================
 // 6. GET JOB BY ID
-// GET /api/jobs/:id
-// ========================================
+
 
 export const getJobById = async (
   req: Request,
@@ -712,10 +687,8 @@ export const getJobById = async (
   }
 };
 
-// ========================================
 // 7. UPDATE JOB
-// PUT /api/jobs/:id
-// ========================================
+
 
 export const updateJob = async (
   req: Request,
@@ -834,10 +807,8 @@ export const updateJob = async (
   }
 };
 
-// ========================================
 // 8. DELETE JOB
-// DELETE /api/jobs/:id
-// ========================================
+
 
 export const deleteJob = async (
   req: Request,

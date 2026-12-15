@@ -51,18 +51,26 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// ========================================
+
 // STATIC FILE SERVING
-// ========================================
-// Seeker notifications
+
 app.use("/api/notifications", notificationRoutes);
 // Uploaded resumes:
 // http://localhost:5000/uploads/resumes/filename.pdf
 
+
+// Serve uploads from the project root
 app.use(
   "/uploads",
   express.static(path.join(process.cwd(), "uploads"))
 );
+
+// Also serve uploads stored inside src/uploads
+app.use(
+  "/uploads",
+  express.static(path.join(process.cwd(), "src", "uploads"))
+);
+
 
 // ========================================
 // API ROUTES

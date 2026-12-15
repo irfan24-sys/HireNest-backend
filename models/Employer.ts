@@ -222,9 +222,7 @@ const employerSchema = new Schema<IEmployer>(
   }
 );
 
-// ========================================
 // EMPLOYER MODEL
-// ========================================
 
 const Employer =
   mongoose.models.Employer ||
