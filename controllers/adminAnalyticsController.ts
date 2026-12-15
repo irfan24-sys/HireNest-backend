@@ -14,17 +14,15 @@ export const getAdminAnalytics = async (
     // Get the current date
     const currentDate = new Date();
 
-    // Start date: beginning of the month, five months before current month
-    // This gives us the current month and previous five months.
+   
     const startDate = new Date(
       currentDate.getFullYear(),
       currentDate.getMonth() - 5,
       1
     );
 
-    // --------------------------------------------------
     // 1. OVERVIEW STATISTICS
-    // --------------------------------------------------
+ 
 
     const [
       totalJobseekers,
@@ -38,9 +36,7 @@ export const getAdminAnalytics = async (
       JobApplication.countDocuments(),
     ]);
 
-    // --------------------------------------------------
     // 2. MONTHLY GROWTH TRENDS
-    // --------------------------------------------------
 
     const [
       jobseekerTrends,
@@ -175,10 +171,7 @@ export const getAdminAnalytics = async (
         applications: applicationMap[monthKey] || 0,
       });
     }
-
-    // --------------------------------------------------
     // 3. EMPLOYER STATUS DISTRIBUTION
-    // --------------------------------------------------
 
     const employerStatus = await Employer.aggregate([
       {
@@ -192,9 +185,7 @@ export const getAdminAnalytics = async (
       },
     ]);
 
-    // --------------------------------------------------
     // 4. JOB STATUS DISTRIBUTION
-    // --------------------------------------------------
 
     const jobStatus = await Job.aggregate([
       {
@@ -208,9 +199,7 @@ export const getAdminAnalytics = async (
       },
     ]);
 
-    // --------------------------------------------------
     // 5. APPLICATION STATUS DISTRIBUTION
-    // --------------------------------------------------
 
     const applicationStatus = await JobApplication.aggregate([
       {
@@ -224,9 +213,7 @@ export const getAdminAnalytics = async (
       },
     ]);
 
-    // --------------------------------------------------
     // 6. INDUSTRY DISTRIBUTION
-    // --------------------------------------------------
 
     const industries = await Employer.aggregate([
       {
@@ -261,10 +248,7 @@ export const getAdminAnalytics = async (
         $limit: 10,
       },
     ]);
-
-    // --------------------------------------------------
     // 7. FINAL RESPONSE
-    // --------------------------------------------------
 
     res.status(200).json({
       success: true,

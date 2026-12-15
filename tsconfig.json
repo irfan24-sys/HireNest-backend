@@ -10,7 +10,10 @@
     "outDir": "./dist",
     "rootDir": ".",
     "noEmit": false,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true
   },
   "include": [
     "**/*.ts"

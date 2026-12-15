@@ -1,0 +1,148 @@
+
+
+\<!DOCTYPE html>
+
+\<html lang="en"> \<head>   \<meta charset="UTF-8">   \<meta name="viewport" content="width=device-width, initial-scale=1.0">   \<title>HireNest Account Status Update\</title> \</head>
+
+\<body style="margin: 0; padding: 0; background-color: #f4f7f6; font-family: Arial, Helvetica, sans-serif;">
+
+&#x20; \<table width="100%" cellpadding="0" cellspacing="0" style="padding: 40px 15px;">     \<tr>       \<td align="center">
+
+```
+    <table width="600" cellpadding="0" cellspacing="0"
+      style="max-width: 600px; background-color: #ffffff; border-radius: 12px; overflow: hidden;">
+
+      <!-- Header -->
+      <tr>
+        <td align="center" style="background-color: #064e3b; padding: 30px;">
+          <h1 style="margin: 0; color: #ffffff; font-size: 28px;">
+            HireNest
+          </h1>
+          <p style="margin: 8px 0 0; color: #d1fae5; font-size: 14px;">
+            Connecting Talent With Opportunity
+          </p>
+        </td>
+      </tr>
+
+      <!-- Main Content -->
+      <tr>
+        <td style="padding: 35px 30px; color: #334155;">
+
+          <h2 style="margin-top: 0; color: #0f172a; font-size: 22px;">
+            Hello {{firstName}},
+          </h2>
+
+          <p style="font-size: 15px; line-height: 1.7;">
+            We are writing to inform you about an update to your
+            HireNest employer account.
+          </p>
+
+          <p style="font-size: 15px; line-height: 1.7;">
+            Company: <strong>{{companyName}}</strong>
+          </p>
+
+          <!-- Approved -->
+          {{#if (eq status "active")}}
+            <div style="background-color: #ecfdf5; border-left: 4px solid #059669; padding: 18px; border-radius: 6px;">
+              <h3 style="margin: 0 0 10px; color: #047857;">
+                Your Account Has Been Approved!
+              </h3>
+              <p style="margin: 0; line-height: 1.7; color: #065f46;">
+                Congratulations! Your HireNest employer account has
+                been approved. You can now access your employer
+                dashboard and start posting job opportunities.
+              </p>
+            </div>
+          {{/if}}
+
+          <!-- Rejected -->
+          {{#if (eq status "rejected")}}
+            <div style="background-color: #fef2f2; border-left: 4px solid #dc2626; padding: 18px; border-radius: 6px;">
+              <h3 style="margin: 0 0 10px; color: #b91c1c;">
+                Account Application Rejected
+              </h3>
+              <p style="margin: 0; line-height: 1.7; color: #7f1d1d;">
+                Unfortunately, your employer account application
+                could not be approved at this time.
+              </p>
+
+              {{#if rejectionReason}}
+                <p style="margin-bottom: 0; line-height: 1.7; color: #7f1d1d;">
+                  <strong>Reason:</strong> {{rejectionReason}}
+                </p>
+              {{/if}}
+            </div>
+          {{/if}}
+
+          <!-- Suspended -->
+          {{#if (eq status "suspended")}}
+            <div style="background-color: #fff7ed; border-left: 4px solid #ea580c; padding: 18px; border-radius: 6px;">
+              <h3 style="margin: 0 0 10px; color: #c2410c;">
+                Account Suspended
+              </h3>
+              <p style="margin: 0; line-height: 1.7; color: #9a3412;">
+                Your HireNest employer account has been suspended.
+                You may not be able to access certain employer
+                features while your account is suspended.
+              </p>
+
+              {{#if rejectionReason}}
+                <p style="margin-bottom: 0; line-height: 1.7; color: #9a3412;">
+                  <strong>Reason:</strong> {{rejectionReason}}
+                </p>
+              {{/if}}
+            </div>
+          {{/if}}
+
+          <!-- Pending -->
+          {{#if (eq status "pending")}}
+            <div style="background-color: #eff6ff; border-left: 4px solid #2563eb; padding: 18px; border-radius: 6px;">
+              <h3 style="margin: 0 0 10px; color: #1d4ed8;">
+                Account Under Review
+              </h3>
+              <p style="margin: 0; line-height: 1.7; color: #1e40af;">
+                Your employer account is currently pending verification.
+                Our team will review your information and notify you
+                when there is an update.
+              </p>
+            </div>
+          {{/if}}
+
+          <p style="font-size: 15px; line-height: 1.7; margin-top: 25px;">
+            If you have any questions, please contact our support team.
+          </p>
+
+          <p style="font-size: 15px; line-height: 1.7;">
+            Thank you for being part of HireNest!
+          </p>
+
+          <p style="margin-bottom: 0; color: #0f172a; font-weight: bold;">
+            Best Regards,<br>
+            HireNest Team
+          </p>
+
+        </td>
+      </tr>
+
+      <!-- Footer -->
+      <tr>
+        <td align="center" style="background-color: #f8fafc; padding: 22px;">
+          <p style="margin: 0; color: #64748b; font-size: 12px;">
+            &copy; {{currentYear}} HireNest. All rights reserved.
+          </p>
+          <p style="margin: 8px 0 0; color: #94a3b8; font-size: 11px;">
+            This is an automated email. Please do not reply directly.
+          </p>
+        </td>
+      </tr>
+
+    </table>
+
+  </td>
+</tr>
+```
+
+&#x20; \</table>
+
+\</body>
+\</html>

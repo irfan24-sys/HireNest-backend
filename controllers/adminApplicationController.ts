@@ -2,9 +2,7 @@
 import { Request, Response } from "express";
 import JobApplication from "../models/JobApplication.js";
 
-// ========================================
 // GET ALL ADMIN APPLICATIONS (READ ONLY)
-// ========================================
 
 export const getAllAdminApplications = async (
   req: Request,

@@ -3,7 +3,8 @@ import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
-
+import { sendingEmail } from "../config/mail/nodeMailer.ts";
+import emailTemplates from "../config/mail/emailTemplate.ts";
 import Employer from "../models/Employer.js";
 import User from "../models/User.js";
 import CompanyReview from "../models/CompanyReview.js";
@@ -238,7 +239,28 @@ if (
       rejectionReason: "",
       rejectedAt: null,
     });
+// Send welcome email to employer
+try {
+  await sendingEmail(
+    employer.email,
+    "Welcome to HireNest!",
+    emailTemplates.welcome_mail,
+    {
+      firstName: employer.firstName,
+      role: "Employer",
+      isEmployer: true,
+      loginUrl: `${process.env.FRONTEND_URL}/login`,
+      currentYear: new Date().getFullYear(),
+    }
+  );
 
+  console.log("Employer welcome email sent to:", employer.email);
+} catch (emailError) {
+  console.error(
+    "Employer welcome email failed, but registration was successful:",
+    emailError
+  );
+}
     const token = generateEmployerToken(employer._id.toString());
 
     res.status(201).json({
@@ -533,7 +555,7 @@ if (
       employerId,
       { $set: updateData },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );
@@ -966,6 +988,20 @@ export const updateEmployerStatus = async (
       }
     }
 
+    // Find existing employer
+    const existingEmployer = await Employer.findById(id);
+
+    if (!existingEmployer) {
+      res.status(404).json({
+        success: false,
+        message: "Employer not found.",
+      });
+      return;
+    }
+
+    // Check whether the status actually changed
+    const statusChanged = existingEmployer.status !== status;
+
     // Prepare update
     const updateData: Record<string, unknown> = {
       status,
@@ -976,19 +1012,20 @@ export const updateEmployerStatus = async (
       updateData.rejectedAt = new Date();
     }
 
-    // Clear old rejection details when approved
+    // Clear old rejection details when approved/reactivated
     if (status === "active") {
       updateData.rejectionReason = "";
       updateData.rejectedAt = null;
     }
 
+    // Update employer in MongoDB
     const employer = await Employer.findByIdAndUpdate(
       id,
       {
         $set: updateData,
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );
@@ -1000,6 +1037,44 @@ export const updateEmployerStatus = async (
       });
       return;
     }
+
+    // ========================================
+    // SEND AUTOMATIC STATUS UPDATE EMAIL
+    // ========================================
+
+    if (statusChanged) {
+      try {
+        await sendingEmail(
+          employer.email,
+          "HireNest Employer Account Status Update",
+          emailTemplates.status_update_mail,
+          {
+            firstName: employer.firstName,
+            companyName: employer.companyName,
+            status: employer.status,
+            rejectionReason:
+              status === "rejected"
+                ? employer.rejectionReason || ""
+                : "",
+            currentYear: new Date().getFullYear(),
+          }
+        );
+
+        console.log(
+          `Employer status email sent successfully to: ${employer.email}`
+        );
+      } catch (emailError: unknown) {
+        // Email failure must not affect the successful database update
+        console.error(
+          "Employer status email failed:",
+          emailError
+        );
+      }
+    }
+
+    // ========================================
+    // SUCCESS RESPONSE
+    // ========================================
 
     const messages: Record<string, string> = {
       active: "Employer approved and activated successfully.",
@@ -1023,6 +1098,7 @@ export const updateEmployerStatus = async (
     });
   }
 };
+
 
 // ========================================
 // EMPLOYER: GET COMPANY PROFILE

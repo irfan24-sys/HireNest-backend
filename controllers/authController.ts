@@ -2,16 +2,14 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-
+import { sendingEmail } from "../config/mail/nodeMailer.ts";
+import emailTemplates from "../config/mail/emailTemplate.ts";
 import User from "../models/User.js";
 import Employer from "../models/Employer.js";
 
 const getUserRole = (user: object): string | undefined =>
   (user as { role?: string }).role;
-
-// ========================================
 // GENERATE JWT TOKEN
-// ========================================
 
 const generateToken = (userId: string): string => {
   const secret = process.env.JWT_SECRET;
@@ -28,15 +26,14 @@ const generateToken = (userId: string): string => {
   );
 };
 
-// ========================================
 // USER REGISTRATION
-// ========================================
 
 export const registerUser = async (
   req: Request,
   res: Response
 ): Promise<void> => {
   try {
+    console.log("Registering user with data:", req.body);
     const {
       name,
       email,
@@ -92,6 +89,29 @@ export const registerUser = async (
       password: hashedPassword,
     });
 
+    // Send welcome email after successful registration
+    try {
+      await sendingEmail(
+        user.email,
+        "Welcome to HireNest!",
+        emailTemplates.welcome_mail,
+        {
+          firstName: user.name,
+          role: "Job Seeker",
+          isEmployer: false,
+          loginUrl: `${process.env.FRONTEND_URL}/login`,
+          currentYear: new Date().getFullYear(),
+        }
+      );
+
+      console.log("Welcome email sent to:", user.email);
+    } catch (emailError) {
+      console.error(
+        "Welcome email failed, but registration was successful:",
+        emailError
+      );
+    }
+
     res.status(201).json({
       success: true,
       message: "Registration successful",
@@ -113,9 +133,7 @@ export const registerUser = async (
   }
 };
 
-// ========================================
 // USER LOGIN
-// ========================================
 
 export const loginUser = async (
   req: Request,
@@ -183,9 +201,7 @@ export const loginUser = async (
   }
 };
 
-// ========================================
 // GET LOGGED-IN USER PROFILE
-// ========================================
 
 export const getMe = async (
   req: Request,

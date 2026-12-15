@@ -5,10 +5,7 @@ import jwt from "jsonwebtoken";
 
 import Admin from "../models/Admin.js";
 import User from "../models/User.js";
-
-// ========================================
 // GENERATE ADMIN TOKEN
-// ========================================
 
 const generateAdminToken = (adminId: string): string => {
   const secret = process.env.JWT_SECRET;
@@ -27,9 +24,8 @@ const generateAdminToken = (adminId: string): string => {
     { expiresIn: "1d" }
   );
 };
-// ========================================
+
 // GET ALL JOBSEEKERS
-// ========================================
 
 export const getAllJobseekers = async (
   req: Request,
@@ -59,9 +55,7 @@ export const getAllJobseekers = async (
   }
 };
 
-// ========================================
 // ADMIN RESPONSE
-// ========================================
 
 const adminResponse = (admin: any) => ({
   id: admin._id,
@@ -71,9 +65,7 @@ const adminResponse = (admin: any) => ({
   isActive: admin.isActive,
 });
 
-// ========================================
 // CREATE ADMIN
-// ========================================
 
 export const createAdmin = async (
   req: Request,
@@ -158,10 +150,7 @@ export const createAdmin = async (
     });
   }
 };
-
-// ========================================
 // ADMIN LOGIN
-// ========================================
 
 export const adminLogin = async (
   req: Request,

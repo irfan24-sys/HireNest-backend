@@ -3,9 +3,7 @@ import { Request, Response } from "express";
 
 import Job from "../models/Job.js";
 
-// ========================================
 // VALID JOB STATUSES
-// ========================================
 
 type JobStatus = "draft" | "published" | "closed";
 
@@ -14,19 +12,13 @@ const validStatuses: JobStatus[] = [
   "published",
   "closed",
 ];
-
-// ========================================
 // HELPER: ESCAPE SEARCH REGEX
-// ========================================
 
 const escapeRegex = (value: string): string => {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
 
-// ========================================
 // GET ALL JOBS FOR ADMIN
-// GET /api/auth/admin/jobs
-// ========================================
 
 export const getAllAdminJobs = async (
   req: Request,

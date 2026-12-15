@@ -5,10 +5,7 @@ import mongoose from "mongoose";
 import CompanyReview from "../models/CompanyReview.js";
 import Employer from "../models/Employer.js";
 
-// ========================================
 // SEEKER: SUBMIT COMPANY REVIEW
-// POST /api/employers/companies/:id/reviews
-// ========================================
 
 export const createCompanyReview = async (
   req: Request,
@@ -133,10 +130,8 @@ export const createCompanyReview = async (
   }
 };
 
-// ========================================
 // PUBLIC: GET ALL COMPANY REVIEWS
-// GET /api/employers/companies/:id/reviews
-// ========================================
+
 
 export const getCompanyReviews = async (
   req: Request,
@@ -178,10 +173,8 @@ export const getCompanyReviews = async (
   }
 };
 
-// ========================================
 // SEEKER: GET MY REVIEW FOR A COMPANY
-// GET /api/employers/companies/:id/my-review
-// ========================================
+
 
 export const getMyCompanyReview = async (
   req: Request,
@@ -229,10 +222,8 @@ export const getMyCompanyReview = async (
   }
 };
 
-// ========================================
 // SEEKER: UPDATE OWN REVIEW
-// PUT /api/employers/reviews/:reviewId
-// ========================================
+
 
 export const updateCompanyReview = async (
   req: Request,
@@ -338,10 +329,8 @@ export const updateCompanyReview = async (
   }
 };
 
-// ========================================
 // SEEKER: DELETE OWN REVIEW
-// DELETE /api/employers/reviews/:reviewId
-// ========================================
+
 
 export const deleteCompanyReview = async (
   req: Request,
